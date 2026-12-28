@@ -1,0 +1,38 @@
+{
+  "name": "instastrategix-unified-cms",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "db:setup": "node scripts/setup.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.971.0",
+    "@aws-sdk/s3-request-presigner": "^3.971.0",
+    "bcryptjs": "^3.0.3",
+    "date-fns-tz": "^3.2.0",
+    "googleapis": "^171.0.0",
+    "jose": "^6.1.2",
+    "lucide-react": "^0.562.0",
+    "next": "^16.5.3",
+    "nodemailer": "^11.4.1",
+    "pg": "^8.16.3",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "zod": "^4.1.13"
+  },
+  "overrides": {
+    "gaxios": "^7.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.15.6",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "typescript": "^5.9.3"
+  }
+}
