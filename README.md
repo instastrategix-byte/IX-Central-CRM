@@ -139,9 +139,9 @@ The three production website origins are seeded in `db/schema.sql`. If a fronten
 
 ## Vercel deployment
 
-> The Vercel project `ix-central-crm` currently serves a different CRM. Deploying this project to it with `--prod` replaces that app at `https://ix-central-crm.vercel.app`. Decide which one should be live first.
+> Live at `https://ix-central-crm.vercel.app` (Vercel project `ix-central-crm`) since 28 December 2026. It replaced an earlier CRM whose last deployment is `ix-central-l7i53jna7`; its tables remain in the `public` schema. The project is connected to GitHub, so pushing to `main` deploys to production.
 
-1. Link the folder: `vercel link --project ix-central-crm` (or another project name).
+1. Link the folder: `vercel link --project ix-central-crm`.
 2. Run `npm run db:setup` against the production database.
 3. Add these for **Production**, as sensitive values where they are secret: `DATABASE_URL`, `APP_SESSION_SECRET`, `APP_ENCRYPTION_KEY`, `NEXT_PUBLIC_APP_URL=https://ix-central-crm.vercel.app`, `CMS_EXTRA_ALLOWED_ORIGINS=https://ix-central-crm.vercel.app`, plus the SMTP, Google and R2 values in use. `ADMIN_*` values are only read by `db:setup` and are not needed on Vercel.
 4. For Google, set `GOOGLE_REDIRECT_URI=https://ix-central-crm.vercel.app/api/admin/google/callback` and add the same URL in Google Cloud.
