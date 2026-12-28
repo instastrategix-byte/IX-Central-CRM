@@ -112,6 +112,8 @@ The booking endpoint checks both Google Calendar busy intervals and locally stor
 
 ## Email setup
 
+For Gmail use `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_SECURE=true` and a Google app password. A website can have its own mailbox: set `SMTP_USER_<SITEKEY>` and `SMTP_PASS_<SITEKEY>`, for example `SMTP_USER_IBOOL`. Websites without one use `SMTP_USER`.
+
 Configure SMTP before using lead replies, new-lead alerts or booking confirmations. The lead reply composer accepts HTML. Only trusted administrators can send these messages. Build templates with inline CSS for reliable rendering across email clients, and test the email with Gmail and Outlook before using it with leads.
 
 ## Image uploads (Cloudflare R2)

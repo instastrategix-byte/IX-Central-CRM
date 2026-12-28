@@ -61,7 +61,7 @@ export async function POST(request: Request, { params }: Context) {
     if (notify) {
       try {
         await sendHtmlEmail({
-          to: notify,
+          to: notify, replyTo: email, site: { key: site.site_key, name: site.name },
           subject: `New website enquiry · ${site.name} · ${reference}`,
           html: `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;color:#17212b"><h2>New enquiry received</h2><p><b>Website:</b> ${escapeHtml(site.name)}</p><p><b>Name:</b> ${escapeHtml(name)}</p><p><b>Email:</b> ${escapeHtml(email)}</p><p><b>Company:</b> ${escapeHtml(body.company || body.company_name || "—")}</p><p><b>Services:</b> ${escapeHtml((body.services || []).join(", ") || "—")}</p><p><b>Message:</b><br>${escapeHtml(message).replace(/\n/g, "<br>")}</p><p>Reference: ${escapeHtml(record.reference)}</p></div>`,
         });

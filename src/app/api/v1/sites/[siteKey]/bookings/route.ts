@@ -94,7 +94,7 @@ export async function POST(request: Request, { params }: Context) {
     let emailSent = false;
     try {
       await sendHtmlEmail({
-        to: input.email,
+        to: input.email, site: { key: site.site_key, name: site.name },
         subject: `Your meeting is confirmed · ${site.name}`,
         html: `<div style="font-family:Arial,sans-serif;max-width:620px;margin:auto;color:#17212b;line-height:1.6"><div style="background:#111c27;color:#fff;padding:28px;border-radius:12px 12px 0 0"><p style="margin:0;color:#b7d879;font-size:12px;letter-spacing:2px">MEETING CONFIRMED</p><h1 style="margin:8px 0 0;font-size:24px">Thanks, ${escapeHtml(input.name)}</h1></div><div style="padding:26px;border:1px solid #e7ebef;border-top:0;border-radius:0 0 12px 12px"><p>Your meeting with ${escapeHtml(site.name)} is confirmed.</p><p><b>Date:</b> ${escapeHtml(dateLabel)}<br><b>Time:</b> ${escapeHtml(timeLabel)} (${escapeHtml(timezone)})<br><b>Duration:</b> ${slotMinutes} minutes</p><p style="margin:24px 0"><a href="${escapeHtml(meet.meetUrl)}" style="background:#b7d879;color:#14202a;text-decoration:none;padding:13px 18px;border-radius:8px;font-weight:bold;display:inline-block">Join Google Meet</a></p><p style="color:#687581;font-size:13px">A calendar invitation has also been sent by Google Calendar.</p></div></div>`,
       });
@@ -104,7 +104,7 @@ export async function POST(request: Request, { params }: Context) {
     if (notify) {
       try {
         await sendHtmlEmail({
-          to: notify, replyTo: input.email,
+          to: notify, replyTo: input.email, site: { key: site.site_key, name: site.name },
           subject: `New meeting booked · ${site.name} · ${dateLabel}`,
           html: `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;color:#17212b"><h2>New meeting booked</h2><p><b>Website:</b> ${escapeHtml(site.name)}</p><p><b>When:</b> ${escapeHtml(dateLabel)}, ${escapeHtml(timeLabel)} (${escapeHtml(timezone)})</p><p><b>Name:</b> ${escapeHtml(input.name)}</p><p><b>Email:</b> ${escapeHtml(input.email)}</p><p><b>Phone:</b> ${escapeHtml(input.phone || "—")}</p><p><b>Company:</b> ${escapeHtml(input.company || "—")}</p><p><b>Agenda:</b><br>${escapeHtml(input.agenda || "—").replace(/\n/g, "<br>")}</p><p><a href="${escapeHtml(meet.meetUrl)}">Join Google Meet</a></p></div>`,
         });
