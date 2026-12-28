@@ -8,7 +8,7 @@ export async function GET() {
     query<{ total: string }>("SELECT COUNT(*)::text AS total FROM cms.leads"),
     query<{ total: string; published: string }>("SELECT COUNT(*)::text AS total, COUNT(*) FILTER (WHERE status='published')::text AS published FROM cms.blogs"),
     query<{ total: string }>("SELECT COUNT(*)::text AS total FROM cms.products WHERE status = 'published'"),
-    query<{ total: string }>("SELECT COUNT(*)::text AS total FROM cms.bookings WHERE status = 'confirmed' AND starts_at >= NOW()"),
+    query<{ total: string }>("SELECT COUNT(*)::text AS total FROM cms.bookings WHERE status IN ('pending','confirmed') AND starts_at >= NOW()"),
     query("SELECT l.id, l.reference, l.name, l.email, l.company, l.status, l.created_at, s.name AS site_name FROM cms.leads l JOIN cms.sites s ON s.id = l.site_id ORDER BY l.created_at DESC LIMIT 7"),
     query("SELECT id, site_key, name, domain, origin, description, is_active FROM cms.sites ORDER BY name"),
   ]);

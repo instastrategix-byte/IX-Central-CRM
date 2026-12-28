@@ -23,7 +23,7 @@ export async function GET(request: Request, { params }: Context) {
     const dayEnd = fromZonedTime(`${date}T23:59:59`, timezone);
     const busy = await getBusyIntervals(dayStart, dayEnd);
     const booked = await query<{ starts_at: Date; ends_at: Date }>(
-      "SELECT starts_at,ends_at FROM cms.bookings WHERE status='confirmed' AND starts_at < $2 AND ends_at > $1",
+      "SELECT starts_at,ends_at FROM cms.bookings WHERE status IN ('pending','confirmed') AND starts_at < $2 AND ends_at > $1",
       [dayStart, dayEnd]);
     const slots: string[] = [];
     const now = Date.now();

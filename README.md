@@ -141,7 +141,7 @@ The three production website origins are seeded in `db/schema.sql`. If a fronten
 
 ## Vercel deployment
 
-> Live at `https://ix-central-crm.vercel.app` (Vercel project `ix-central-crm`) since 28 December 2026. It replaced an earlier CRM whose last deployment is `ix-central-l7i53jna7`; its tables remain in the `public` schema. The project is connected to GitHub, so pushing to `main` deploys to production.
+> Live at `https://ix-central-crm.vercel.app` (Vercel project `ix-central-crm`) since 28 December 2026. It replaced an earlier CRM whose last deployment is `ix-central-l7i53jna7`; its tables remain in the `public` schema. Pushing to GitHub does not deploy: automatic Git deployments are turned off for this project. Deploy with `vercel deploy --prod`.
 
 1. Link the folder: `vercel link --project ix-central-crm`.
 2. Run `npm run db:setup` against the production database.

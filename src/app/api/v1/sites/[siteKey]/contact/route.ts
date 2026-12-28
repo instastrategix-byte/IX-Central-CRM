@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import { json, getSite, originAllowed, publicCorsHeaders, optionsResponse, hitRateLimit, clientIp } from "@/lib/http";
 import { query } from "@/lib/db";
-import { sendHtmlEmail, escapeHtml } from "@/lib/email";
+import { notifyNewLead } from "@/lib/leads";
 
 type Context = { params: Promise<{ siteKey: string }> };
 const schema = z.object({
@@ -57,16 +57,7 @@ export async function POST(request: Request, { params }: Context) {
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'new',$16::jsonb,$17) RETURNING id,reference`,
       [site.id, reference, firstName || null, lastName || null, name, email, body.phone || null, body.company || body.company_name || null, body.industry || null, body.role || null, body.services || [], body.budget_range || null, body.timeline || null, message, body.page_url || body.source_page || origin, JSON.stringify({ ...(body.metadata || {}), ...(body.subject?.trim() ? { subject: body.subject.trim() } : {}) }), ipHash]);
     const record = saved.rows[0];
-    const notify = process.env.ADMIN_NOTIFY_EMAIL;
-    if (notify) {
-      try {
-        await sendHtmlEmail({
-          to: notify, replyTo: email, site: { key: site.site_key, name: site.name },
-          subject: `New website enquiry · ${site.name} · ${reference}`,
-          html: `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;color:#17212b"><h2>New enquiry received</h2><p><b>Website:</b> ${escapeHtml(site.name)}</p><p><b>Name:</b> ${escapeHtml(name)}</p><p><b>Email:</b> ${escapeHtml(email)}</p><p><b>Company:</b> ${escapeHtml(body.company || body.company_name || "—")}</p><p><b>Services:</b> ${escapeHtml((body.services || []).join(", ") || "—")}</p><p><b>Message:</b><br>${escapeHtml(message).replace(/\n/g, "<br>")}</p><p>Reference: ${escapeHtml(record.reference)}</p></div>`,
-        });
-      } catch (error) { console.error("Lead notification email failed:", error); }
-    }
+    await notifyNewLead({ key: site.site_key, name: site.name }, { reference: record.reference, name, email, phone: body.phone, company: body.company || body.company_name, services: body.services, message });
     return json({ success: true, message: "Contact form submitted successfully.", submission_id: record.reference }, 201, headers);
   } catch (error) {
     console.error("Contact form storage failed:", error);

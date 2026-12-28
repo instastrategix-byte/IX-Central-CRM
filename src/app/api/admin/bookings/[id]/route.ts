@@ -9,7 +9,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const { id } = await params;
   if (!isUuid(id)) return json({ message: "Record not found." }, 404);
   try {
-    const body = z.object({ status: z.enum(["confirmed", "cancelled", "completed", "rescheduled"]) }).parse(await request.json());
+    const body = z.object({ status: z.enum(["pending", "confirmed", "cancelled", "completed", "rescheduled"]) }).parse(await request.json());
     if (body.status === "cancelled") {
       const booking = await query<{ google_event_id: string | null }>("SELECT google_event_id FROM cms.bookings WHERE id=$1 AND status<>'cancelled'", [id]);
       const eventId = booking.rows[0]?.google_event_id;

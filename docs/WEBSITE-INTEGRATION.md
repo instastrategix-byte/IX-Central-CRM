@@ -141,6 +141,22 @@ const result = await fetch(
 
 The CMS validates the slot again at submission time; the browser must not assume an old slot is still free. The success response contains `bookingId`, `meetUrl` and `emailSent`. The calendar invitation is sent by Google Calendar, and the CMS attempts a separate HTML confirmation email. The hidden `website` honeypot should remain empty.
 
+## Server API used by the existing websites
+
+These links are called by the websites' servers with `DASHBOARD_URL` and `LEADS_API_KEY`. Submissions need `Authorization: Bearer <key>`; the key is the CMS's `LEADS_API_KEY_<SITE>` value and decides the website.
+
+| Link | Purpose |
+|---|---|
+| `POST /api/leads` | Contact form. Required: `name`, `email`, `message`. Optional: `company`, `phone`, `page`, `details`, `clientIp`. |
+| `POST /api/partner-applications` | Partner form (iBool, Instastrategix). Stored in the leads inbox. |
+| `GET /api/bookings/slots?type=discovery` | Free meeting times in UTC (also `proposal`, `ai-automation`). |
+| `POST /api/bookings` | Instastrategix meeting. `pending` until Google Calendar is connected. |
+| `GET /api/posts?site=ibool`, `GET /api/posts/{slug}?site=ibool` | Published posts. |
+| `GET /api/products` | iBool Tech Shop. Returns 404 until a product is published, so the website keeps its built-in products. |
+| `GET /api/partners?site=ibool` | Always empty; this CMS has no partner manager. |
+
+Only status 201 means a submission was saved.
+
 ## CORS and browser requests
 
 - Browser calls must originate from the matching website origin.

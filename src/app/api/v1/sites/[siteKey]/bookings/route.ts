@@ -71,7 +71,7 @@ export async function POST(request: Request, { params }: Context) {
     // All websites share one calendar, so bookings are serialised to prevent overlapping meetings.
     await client.query("SELECT pg_advisory_xact_lock(hashtext('cms-bookings'))");
     const overlap = await client.query(
-      "SELECT id FROM cms.bookings WHERE status='confirmed' AND starts_at < $2 AND ends_at > $1 LIMIT 1",
+      "SELECT id FROM cms.bookings WHERE status IN ('pending','confirmed') AND starts_at < $2 AND ends_at > $1 LIMIT 1",
       [startsAt, endsAt]);
     if (overlap.rows[0]) {
       await client.query("ROLLBACK");
