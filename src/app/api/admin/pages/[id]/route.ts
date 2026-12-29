@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { query } from "@/lib/db";
-import { isUuid, json, slugify } from "@/lib/http";
+import { isUuid, json, pageSlug } from "@/lib/http";
 
 const schema = z.object({
   siteKey: z.string().min(1), title: z.string().min(2).max(255), slug: z.string().optional(),
@@ -19,7 +19,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (!site.rows[0]) return json({ message: "Website not found." }, 404);
     const result = await query(
       `UPDATE cms.cms_pages SET site_id=$1,slug=$2,title=$3,page_data=$4,meta_title=$5,meta_description=$6,is_published=$7,updated_at=NOW() WHERE id=$8 RETURNING *`,
-      [site.rows[0].id, slugify(body.slug || body.title), body.title, JSON.stringify(body.pageData), body.metaTitle || null, body.metaDescription || null, body.isPublished, id],
+      [site.rows[0].id, pageSlug(body.slug || body.title), body.title, JSON.stringify(body.pageData), body.metaTitle || null, body.metaDescription || null, body.isPublished, id],
     );
     if (!result.rows[0]) return json({ message: "Page not found." }, 404);
     return json({ data: result.rows[0] });

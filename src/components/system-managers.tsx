@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ArrowUpRight, Check, Copy, Globe2, KeyRound, Link2, PlugZap, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Globe2, Link2, PlugZap, ShieldCheck } from "lucide-react";
 import { api, EmptyState, FormField, Notice, PageHeader, ReloadButton, Site, useSites } from "@/components/ui";
 
 export function SitesManager() {
@@ -11,47 +11,6 @@ export function SitesManager() {
   return <div className="page-content"><PageHeader eyebrow="Multi-site workspace" title="Connected websites" description="One CMS login controls the content, contact submissions, leads and API connections for these three properties." />
     <div className="grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))", gap: 14 }}>{sites.map((site) => <div className="site-card" key={site.site_key} style={{ display: "block", padding: 19 }}><div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}><div className="site-monogram" style={{ width: 44, height: 44 }}>{site.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}</div><div className="site-main"><div className="site-name" style={{ fontSize: 13 }}>{site.name}</div><div className="site-domain">{site.domain}</div></div><span className="status published">Connected</span></div><p className="section-subtitle" style={{ minHeight: 34 }}>{site.description}</p><div style={{ display: "flex", gap: 7, marginTop: 14 }}><a href={`https://${site.domain}`} target="_blank" rel="noreferrer" className="btn btn-small"><ArrowUpRight size={12} /> Visit website</a><button className="btn btn-small" onClick={() => copy(`${process.env.NEXT_PUBLIC_APP_URL || window.location.origin}/api/v1/sites/${site.site_key}`, site.site_key)}>{copied === site.site_key ? <Check size={12} /> : <Copy size={12} />} Copy API base</button></div><div style={{ borderTop: "1px solid #edf0f2", marginTop: 16, paddingTop: 13 }}><div className="field-label">Public API base</div><code style={{ fontSize: 10, color: "#647782", overflowWrap: "anywhere" }}>{process.env.NEXT_PUBLIC_APP_URL || "https://your-cms-domain.com"}/api/v1/sites/{site.site_key}</code></div></div>)}{!loading && sites.length === 0 && <EmptyState title="No websites configured" description="Run npm run db:setup to seed the three default websites." />}</div>
     <div className="inline-note" style={{ marginTop: 18 }}>The website domains are seeded from the supplied project context. If you later connect a custom domain, update the site origin and CORS allowlist before testing its forms.</div>
-  </div>;
-}
-
-const endpoints = [
-  ["GET", "/api/v1/sites/{siteKey}/blogs", "Published blog list, optional ?category=slug"],
-  ["GET", "/api/v1/sites/{siteKey}/blogs/{slug}", "Full published article content and metadata"],
-  ["GET", "/api/v1/sites/{siteKey}/pages/{slug}", "Published CMS page JSON and SEO metadata"],
-  ["GET", "/api/v1/sites/{siteKey}/products", "Published affiliate products (iBool Tech Shop)"],
-  ["POST", "/api/v1/sites/{siteKey}/contact", "Save a contact form enquiry as a lead"],
-  ["GET", "/api/v1/sites/{siteKey}/bookings/availability?date=YYYY-MM-DD", "Open booking slots from Google Calendar"],
-  ["POST", "/api/v1/sites/{siteKey}/bookings", "Create Google Calendar event + Meet link + email"],
-] as const;
-
-export function ApiCenter() {
-  const [copied, setCopied] = useState("");
-  const base = process.env.NEXT_PUBLIC_APP_URL || "https://your-cms-domain.com";
-  const sample = [
-    `const CMS_API = "${base}/api/v1/sites/instastrategix";`,
-    "",
-    'const response = await fetch(`${CMS_API}/contact`, {',
-    '  method: "POST",',
-    '  headers: { "Content-Type": "application/json" },',
-    '  body: JSON.stringify({',
-    '    name: "Jane Doe",',
-    '    email: "jane@example.com",',
-    '    company: "Example Co",',
-    '    services: ["SEO", "Website development"],',
-    '    message: "I would like to discuss a project.",',
-    '    page_url: window.location.href,',
-    '    website: "" // honeypot: keep hidden and empty',
-    '  })',
-    '});',
-    'const result = await response.json();',
-  ].join("\n");
-  function copy(value: string, label: string) { void navigator.clipboard.writeText(value); setCopied(label); setTimeout(() => setCopied(""), 1800); }
-  return <div className="page-content"><PageHeader eyebrow="Developer workspace" title="API centre" description="Connect each website to the central CMS through these public endpoints. Admin endpoints require the CMS session and must never be called directly from public browser code." />
-    <div className="content-stack"><div className="panel"><div className="panel-heading"><div><h2>Public website API</h2><p>Read endpoints and visitor form submissions · no admin secret in browser code</p></div><span className="status published">Public / CORS protected</span></div><div className="table-wrap"><table><thead><tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr></thead><tbody>{endpoints.map(([method, path, desc]) => <tr key={path}><td><span className={`status ${method === "POST" ? "proposal" : "published"}`}>{method}</span></td><td><code style={{ fontSize: 11 }}>{path}</code></td><td>{desc}</td></tr>)}</tbody></table></div></div>
-      <div className="two-column"><div className="panel"><div className="panel-heading"><div><h2>Contact form integration</h2><p>Example for a React / Next.js website form submit handler.</p></div><button className="btn btn-small" onClick={() => copy(sample, "sample")}>{copied === "sample" ? <Check size={12} /> : <Copy size={12} />} Copy example</button></div><pre className="code-block">{sample}</pre></div><div className="panel"><div className="panel-heading"><div><h2>Site keys</h2><p>Use the correct key for each frontend.</p></div><KeyRound size={16} color="#8a9aa4" /></div><div className="content-stack">{[{ key: "ibool", site: "iBool Technologies" }, { key: "instastrategix", site: "Instastrategix" }, { key: "elvora", site: "ELVORA" }].map((entry) => <div key={entry.key} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 0", borderBottom: "1px solid #edf0f2" }}><div><div className="table-primary">{entry.site}</div><div className="table-secondary">{entry.key}</div></div><button className="btn btn-small" onClick={() => copy(entry.key, entry.key)}>{copied === entry.key ? <Check size={12} /> : <Copy size={12} />} Copy key</button></div>)}</div></div></div>
-      <div className="panel"><div className="panel-heading"><div><h2>Protected admin API</h2><p>For CMS screens and trusted server-side integrations only. These routes verify the HTTP-only admin session.</p></div><ShieldCheck size={17} color="#779a4b" /></div><div className="table-wrap"><table><thead><tr><th>Resource</th><th>Endpoint</th><th>Operations</th></tr></thead><tbody>{[["Blogs", "/api/admin/blogs", "GET · POST · PATCH · DELETE"], ["Leads", "/api/admin/leads", "GET · status update · add note · send HTML reply"], ["Products", "/api/admin/products", "GET · POST · PATCH · DELETE"], ["Pages", "/api/admin/pages", "GET · POST · PATCH · DELETE"], ["Bookings", "/api/admin/bookings", "GET · status update"], ["Email templates", "/api/admin/email/templates", "GET · POST · PATCH · DELETE"], ["Image uploads", "/api/admin/uploads", "POST · signed R2 upload URL"]].map((r) => <tr key={r[0]}><td className="table-primary">{r[0]}</td><td><code>{r[1]}</code></td><td>{r[2]}</td></tr>)}</tbody></table></div></div>
-      <div className="inline-note">Security: never expose SMTP credentials, Google OAuth secrets, database URLs, R2 keys or administrator session tokens in frontend code. Public contact endpoints are limited by origin allowlist, honeypot and database-backed rate limits.</div>
-    </div>
   </div>;
 }
 

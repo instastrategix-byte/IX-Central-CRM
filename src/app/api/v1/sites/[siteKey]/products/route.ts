@@ -1,24 +1,18 @@
-import { json, getSite, originAllowed, publicCorsHeaders, optionsResponse } from "@/lib/http";
 import { query } from "@/lib/db";
+import { publicGet, publicOptions, readFlag, readPaging } from "@/lib/public-api";
 
-type Context = { params: Promise<{ siteKey: string }> };
+export const OPTIONS = publicOptions;
 
-export async function OPTIONS(request: Request, { params }: Context) {
-  const { siteKey } = await params;
-  const site = await getSite(siteKey);
-  return site ? optionsResponse(request, site.origin) : json({ message: "Website not found." }, 404);
-}
-
-export async function GET(request: Request, { params }: Context) {
-  const { siteKey } = await params;
-  const site = await getSite(siteKey);
-  if (!site || !site.is_active) return json({ message: "Website not found." }, 404);
-  const origin = request.headers.get("origin");
-  if (origin && !originAllowed(site.origin, origin)) return json({ message: "Origin not allowed." }, 403);
-  const category = new URL(request.url).searchParams.get("category");
-  const result = await query(
-    `SELECT id,title,slug,retailer,category,description,image_url,affiliate_url,price,currency,cta_label,is_featured
-     FROM cms.products WHERE site_id=$1 AND status='published' AND ($2::text IS NULL OR category=$2)
-     ORDER BY is_featured DESC,created_at DESC LIMIT 250`, [site.id, category]);
-  return json({ data: result.rows }, 200, publicCorsHeaders(origin));
-}
+export const GET = publicGet("Product not found.", async ({ site, search }) => {
+  const paging = readPaging(search);
+  const where = `site_id=$1 AND status='published' AND ($2::text IS NULL OR category=$2) AND ($3::boolean IS NULL OR is_featured=$3)
+    AND ($4::text IS NULL OR strpos(lower(title||' '||COALESCE(description,'')),lower($4))>0)`;
+  const filters = [site.id, search.get("category") || null, readFlag(search, "featured"), search.get("search")?.trim() || null];
+  const [rows, total] = await Promise.all([
+    query(
+      `SELECT id,title,slug,retailer,category,description,image_url,affiliate_url,price,currency,cta_label,is_featured,updated_at
+       FROM cms.products WHERE ${where} ORDER BY is_featured DESC,created_at DESC,id LIMIT $5 OFFSET $6`, [...filters, paging.limit, paging.offset]),
+    query<{ count: number }>(`SELECT COUNT(*)::int AS count FROM cms.products WHERE ${where}`, filters),
+  ]);
+  return { data: rows.rows, meta: paging.meta(total.rows[0].count) };
+});

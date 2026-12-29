@@ -64,3 +64,8 @@ export function clientIp(request: Request) {
 export function slugify(value: string) {
   return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 200);
 }
+
+/** Page slugs may be nested, for example "services/seo". */
+export function pageSlug(value: string) {
+  return value.split("/").map(slugify).filter(Boolean).join("/").slice(0, 180);
+}

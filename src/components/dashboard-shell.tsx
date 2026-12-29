@@ -20,7 +20,7 @@ const navigation = [
   { label: "Meeting bookings", href: "/dashboard/bookings", icon: CalendarDays },
   { label: "Email studio", href: "/dashboard/email", icon: Mail },
   { group: "DEVELOPERS" },
-  { label: "API centre", href: "/dashboard/api", icon: Link2 },
+  { label: "APIs", href: "/dashboard/api", icon: Link2 },
   { label: "Integrations", href: "/dashboard/settings", icon: Settings2 },
 ];
 
@@ -33,7 +33,7 @@ const titles: Record<string, string> = {
   "/dashboard/leads": "Leads inbox",
   "/dashboard/bookings": "Meeting bookings",
   "/dashboard/email": "Email studio",
-  "/dashboard/api": "API centre",
+  "/dashboard/api": "APIs",
   "/dashboard/settings": "Integrations & settings",
 };
 

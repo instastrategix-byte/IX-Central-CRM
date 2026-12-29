@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { query } from "@/lib/db";
-import { json, slugify } from "@/lib/http";
+import { json, pageSlug } from "@/lib/http";
 
 const schema = z.object({
   siteKey: z.string().min(1), title: z.string().min(2).max(255), slug: z.string().optional(),
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     const result = await query(
       `INSERT INTO cms.cms_pages (site_id,slug,title,page_data,meta_title,meta_description,is_published)
        VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
-      [site.rows[0].id, slugify(body.slug || body.title), body.title, JSON.stringify(body.pageData), body.metaTitle || null, body.metaDescription || null, body.isPublished],
+      [site.rows[0].id, pageSlug(body.slug || body.title), body.title, JSON.stringify(body.pageData), body.metaTitle || null, body.metaDescription || null, body.isPublished],
     );
     return json({ data: result.rows[0] }, 201);
   } catch (error) {

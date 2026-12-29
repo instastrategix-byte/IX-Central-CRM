@@ -4,14 +4,22 @@ Base URL placeholders below refer to your deployed CMS, for example `https://cms
 
 ## API endpoints
 
+The console's **APIs** screen documents every endpoint per website, with fields, examples and a Try it button. Its content is in `src/lib/api-docs.ts`.
+
 All public endpoints are scoped by `siteKey` and use the origin allow-list in the `cms.sites` table.
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/api/v1/sites/{siteKey}/blogs` | Published blog list; supports `?category=slug`. |
-| GET | `/api/v1/sites/{siteKey}/blogs/{slug}` | Published article detail. |
-| GET | `/api/v1/sites/{siteKey}/pages/{slug}` | Published page JSON and SEO metadata. |
-| GET | `/api/v1/sites/{siteKey}/products` | Published affiliate product list (iBool). |
+| GET | `/api/v1/sites` | Every active website. |
+| GET | `/api/v1/sites/{siteKey}` | One website and its number of published records. |
+| GET | `/api/v1/sites/{siteKey}/pages` | Published pages with SEO details. |
+| GET | `/api/v1/sites/{siteKey}/pages/{slug}` | One page with its content. The slug may be nested: `services/seo`. |
+| GET | `/api/v1/sites/{siteKey}/blogs` | Published articles. Filters: `category`, `tag`, `search`, `page`, `per_page`. |
+| GET | `/api/v1/sites/{siteKey}/blogs/{slug}` | One published article. |
+| GET | `/api/v1/sites/{siteKey}/blog-categories` | Categories with published articles. |
+| GET | `/api/v1/sites/{siteKey}/products` | Published products. Filters: `category`, `featured`, `search`, `page`, `per_page`. |
+| GET | `/api/v1/sites/{siteKey}/products/{slug}` | One published product. |
+| GET | `/api/v1/sites/{siteKey}/product-categories` | Categories with published products. |
 | POST | `/api/v1/sites/{siteKey}/contact` | Save an enquiry as a lead. |
 | GET | `/api/v1/sites/{siteKey}/bookings/availability?date=YYYY-MM-DD` | Open booking slots. |
 | POST | `/api/v1/sites/{siteKey}/bookings` | Create Calendar event, Meet link and confirmation email. |

@@ -1,24 +1,18 @@
-import { json, getSite, originAllowed, publicCorsHeaders, optionsResponse } from "@/lib/http";
 import { query } from "@/lib/db";
+import { publicGet, publicOptions, readPaging, VISIBLE_BLOG } from "@/lib/public-api";
 
-type Context = { params: Promise<{ siteKey: string }> };
+export const OPTIONS = publicOptions;
 
-export async function OPTIONS(request: Request, { params }: Context) {
-  const { siteKey } = await params;
-  const site = await getSite(siteKey);
-  return site ? optionsResponse(request, site.origin) : json({ message: "Website not found." }, 404);
-}
-
-export async function GET(request: Request, { params }: Context) {
-  const { siteKey } = await params;
-  const site = await getSite(siteKey);
-  if (!site || !site.is_active) return json({ message: "Website not found." }, 404);
-  const origin = request.headers.get("origin");
-  if (origin && !originAllowed(site.origin, origin)) return json({ message: "Origin not allowed." }, 403);
-  const category = new URL(request.url).searchParams.get("category");
-  const result = await query(
-    `SELECT b.id,b.title,b.slug,b.category,b.author,b.excerpt,b.featured_image,b.tags,b.reading_time,b.published_at,b.meta_title,b.meta_description,b.keywords
-     FROM cms.blogs b WHERE b.site_id=$1 AND ((b.status='published' AND (b.published_at IS NULL OR b.published_at<=NOW())) OR (b.status='scheduled' AND b.published_at<=NOW()))
-     AND ($2::text IS NULL OR b.category=$2) ORDER BY b.published_at DESC NULLS LAST,b.created_at DESC LIMIT 200`, [site.id, category]);
-  return json({ data: result.rows }, 200, publicCorsHeaders(origin));
-}
+export const GET = publicGet("Blog post not found.", async ({ site, search }) => {
+  const paging = readPaging(search);
+  const where = `b.site_id=$1 AND ${VISIBLE_BLOG} AND ($2::text IS NULL OR b.category=$2) AND ($3::text IS NULL OR $3=ANY(b.tags))
+    AND ($4::text IS NULL OR strpos(lower(b.title||' '||COALESCE(b.excerpt,'')),lower($4))>0)`;
+  const filters = [site.id, search.get("category") || null, search.get("tag") || null, search.get("search")?.trim() || null];
+  const [rows, total] = await Promise.all([
+    query(
+      `SELECT b.id,b.title,b.slug,b.category,b.author,b.excerpt,b.featured_image,b.tags,b.reading_time,b.published_at,b.updated_at,b.meta_title,b.meta_description,b.keywords
+       FROM cms.blogs b WHERE ${where} ORDER BY b.published_at DESC NULLS LAST,b.created_at DESC,b.id LIMIT $5 OFFSET $6`, [...filters, paging.limit, paging.offset]),
+    query<{ count: number }>(`SELECT COUNT(*)::int AS count FROM cms.blogs b WHERE ${where}`, filters),
+  ]);
+  return { data: rows.rows, meta: paging.meta(total.rows[0].count) };
+});

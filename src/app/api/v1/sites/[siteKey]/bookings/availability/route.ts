@@ -3,6 +3,8 @@ import { json, getSite, originAllowed, publicCorsHeaders } from "@/lib/http";
 import { getBusyIntervals } from "@/lib/google-calendar";
 import { query } from "@/lib/db";
 
+export { publicOptions as OPTIONS } from "@/lib/public-api";
+
 type Context = { params: Promise<{ siteKey: string }> };
 
 export async function GET(request: Request, { params }: Context) {
